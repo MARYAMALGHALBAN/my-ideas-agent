@@ -42,9 +42,12 @@ prompt = f"""
 """
 
 model = genai.GenerativeModel("gemini-3.5-flash-lite")
-response = model.generate_content(prompt)
+response = model.generate_content(
+    prompt,
+    generation_config={"response_mime_type": "application/json"}
+)
 text = response.text.strip().replace("```json", "").replace("```", "").strip()
-new_ideas = json.loads(text)
+new_ideas = json.loads(text, strict=False)
 
 # 3. تحديث ملف ideas.json
 with open("ideas.json", "r", encoding="utf-8") as f:
