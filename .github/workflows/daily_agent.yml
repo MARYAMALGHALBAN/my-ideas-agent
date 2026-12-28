@@ -1,0 +1,38 @@
+name: Daily Ideas Agent
+
+on:
+  schedule:
+    # يشتغل كل يوم الساعة 9 صباحاً بتوقيت السعودية (6 صباحاً UTC)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # يسمح لك بتشغيله يدوياً في أي وقت للتجربة
+
+permissions:
+  contents: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install tavily-python google-generativeai
+
+      - name: Run AI Agent
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python agent.py
+
+      - name: Commit and push updated ideas
+        run: |
+          git config --global user.name "Ideas Agent Bot"
+          git config --global user.email "bot@github.com"
+          git add ideas.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "تحديث الأفكار تلقائياً" && git push)
