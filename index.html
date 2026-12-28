@@ -1,1 +1,138 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رادار الأفكار | وكيل المشاريع الذكي</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 24px 16px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+    h1 { font-size: 1.6rem; }
+    .status { font-size: 0.85rem; color: var(--success); background: rgba(34,197,94,0.12); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(34,197,94,0.3); }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 16px; border-radius: 10px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+    .filter-btn.active, .filter-btn:hover { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .card-header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .tag { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.15); color: var(--accent); }
+    .card h2 { font-size: 1.15rem; }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .meta { font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); padding-top: 10px; color: #cbd5e1; }
+    .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; font-size: 0.85rem; }
+    .btn:hover { background: var(--border); }
+    .btn-fav.active { border-color: var(--warning); color: var(--warning); background: rgba(245,158,11,0.1); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>رادار أفكار المشاريع</h1>
+        <p style="color: var(--muted); font-size: 0.9rem;">لوحة التحكم الخاصة بتجميع وتحليل الأفكار الربحية</p>
+      </div>
+      <div class="status">● جاهز للربط مع AI Agent</div>
+    </header>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">الكل</button>
+      <button class="filter-btn" onclick="setFilter('new', this)">جديدة</button>
+      <button class="filter-btn" onclick="setFilter('fav', this)">المفضلة ⭐</button>
+    </div>
+
+    <div class="grid" id="ideas-grid"></div>
+  </div>
+
+  <script>
+    const defaultIdeas = [
+      {
+        id: 1,
+        title: "أداة تلخيص المحاضرات والملفات للطلاب",
+        desc: "موقع بسيط يرفع فيه الطالب ملف PDF ويحصل على ملخص وأسئلة مراجعة جاهزة للاختبار.",
+        revenue: "اشتراك شهري رمزي (19 - 29 ريال)",
+        cost: "منخفضة جداً (API فقط)",
+        tag: "SaaS تعليمي",
+        fav: true
+      },
+      {
+        id: 2,
+        title: "خدمة تجهيز تقارير وتحليل متاجر سلة وزد",
+        desc: "ربط بيانات المتجر وإرسال تقرير أسبوعي آلي يوضح أفضل المنتجات ومقترحات لزيادة المبيعات.",
+        revenue: "اشتراك شهري للمتاجر (49 - 99 ريال)",
+        cost: "منخفضة",
+        tag: "تجارة إلكترونية",
+        fav: false
+      },
+      {
+        id: 3,
+        title: "قوالب Notion وأدوات إنتاجية مخصصة بالعربي",
+        desc: "حزم رقمية جاهزة لإدارة المشاريع، الميزانية، أو التخطيط الدراسي تُباع لمرة واحدة.",
+        revenue: "بيع مباشر (35 - 75 ريال للقالب)",
+        cost: "شبه معدومة",
+        tag: "منتج رقمي",
+        fav: false
+      }
+    ];
+
+    let ideas = JSON.parse(localStorage.getItem('my_ideas')) || defaultIdeas;
+    let currentFilter = 'all';
+
+    function render() {
+      const grid = document.getElementById('ideas-grid');
+      const filtered = ideas.filter(i => {
+        if (currentFilter === 'fav') return i.fav;
+        return true;
+      });
+
+      grid.innerHTML = filtered.map(idea => `
+        <div class="card">
+          <div class="card-header">
+            <span class="tag">${idea.tag}</span>
+          </div>
+          <h2>${idea.title}</h2>
+          <p>${idea.desc}</p>
+          <div class="meta">
+            <div><strong>الربح:</strong> ${idea.revenue}</div>
+            <div><strong>التكلفة:</strong> ${idea.cost}</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-fav ${idea.fav ? 'active' : ''}" onclick="toggleFav(${idea.id})">
+              ${idea.fav ? '⭐ في المفضلة' : '☆ أضف للمفضلة'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFav(id) {
+      ideas = ideas.map(i => i.id === id ? { ...i, fav: !i.fav } : i);
+      localStorage.setItem('my_ideas', JSON.stringify(ideas));
+      render();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
