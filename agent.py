@@ -41,7 +41,7 @@ prompt = f"""
 ]
 """
 
-model = genai.GenerativeModel("gemini-2.5-flash")
+model = genai.GenerativeModel("gemini-3.5-flash-lite")
 response = model.generate_content(prompt)
 text = response.text.strip().replace("```json", "").replace("```", "").strip()
 new_ideas = json.loads(text)
