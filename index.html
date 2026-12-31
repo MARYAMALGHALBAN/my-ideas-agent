@@ -95,10 +95,13 @@
             </div>
             <h2>${idea.title}</h2>
             <p>${idea.desc}</p>
-            <div class="meta">
-              <div><strong>الربح:</strong> ${idea.revenue}</div>
-              <div><strong>التكلفة:</strong> ${idea.cost}</div>
-            </div>
+                     <div class="meta">
+           <div><strong>الربح:</strong> ${idea.revenue}</div>
+           <div><strong>التكلفة:</strong> ${idea.cost}</div>
+           ${idea.saturation ? `<div><strong>وجوده في السوق:</strong> ${idea.saturation}</div>` : ''}
+           ${idea.similar_url ? `<div><strong>مشروع مماثل:</strong> <a href="${idea.similar_url}" target="_blank" style="color: var(--accent); text-decoration: underline;">${idea.similar_name || 'اضغطي للاطلاع'}</a></div>` : ''}
+         </div>
+
             <div class="actions">
               <button class="btn btn-fav ${isFav ? 'active' : ''}" onclick="toggleFav(${idea.id})">
                 ${isFav ? '⭐ في المفضلة' : '☆ أضف للمفضلة'}
