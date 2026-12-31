@@ -11,32 +11,33 @@ GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 tavily = TavilyClient(api_key=TAVILY_API_KEY)
 genai.configure(api_key=GEMINI_API_KEY)
 
-# 1. البحث في الويب عن أحدث المشاكل والترندات الربحية
+# 1. البحث في الويب عن أحدث الترندات الربحية في السوق
 queries = [
-    "trending profitable micro SaaS ideas 2026",
-    "افكار مشاريع رقمية مربحة عليها طلب السوق السعودي",
+    "trending profitable micro SaaS AI startup ideas 2026 2027",
+    "افكار مشاريع رقمية مربحة ترند السوق السعودي 2026 2027",
+    "trending digital products e-commerce tools Saudi Arabia",
 ]
 
 research_notes = ""
 for q in queries:
-    res = tavily.search(query=q, max_results=3)
+    res = tavily.search(query=q, max_results=4)
     for r in res.get("results", []):
         research_notes += f"- {r['title']}: {r['content'][:300]}\n"
 
-# 2. تحليل النتائج باستخدام Gemini وتوليد 2 فكرة منظمة بصيغة JSON
+# 2. تحليل النتائج باستخدام Gemini وتوليد 10 أفكار ترند منظمة بصيغة JSON
 prompt = f"""
-أنت خبير في اكتشاف فرص المشاريع الرقمية والميكرو-SaaS القابلة للربح السريع.
+أنت خبير في اكتشاف فرص المشاريع الرقمية والميكرو-SaaS والمنتجات الرقمية الترند القابلة للربح السريع.
 بناءً على نتائج البحث التالية:
 {research_notes}
 
-اقترح فكرتين فقط (جديدتين وعمليتين) تناسب السوق العربي أو العالمي، وأرجع النتيجة بصيغة JSON فقط بدون أي نص إضافي أو علامات ```، بهذا الشكل بالضبط:
+اقترح 10 أفكار مشاريع رقمية مختلفة (جديدة، عملية، ومبنية على الترند الحالي في السوق السعودي أو العالمي)، وأرجع النتيجة بصيغة JSON فقط بدون أي نص إضافي أو علامات ```، بهذا الشكل بالضبط:
 [
   {{
     "title": "عنوان الفكرة",
     "desc": "شرح مختصر للفكرة والمشكلة التي تحلها",
     "revenue": "طريقة الربح والتسعير المقترح",
     "cost": "تكلفة البدء (منخفضة / شبه معدومة / متوسطة)",
-    "tag": "التصنيف (مثل: SaaS / منتج رقمي / أتمتة)"
+    "tag": "التصنيف (مثل: SaaS / منتج رقمي / أتمتة / تجارة إلكترونية)"
   }}
 ]
 """
@@ -62,10 +63,10 @@ for idea in new_ideas:
     existing_ideas.insert(0, idea)  # إضافة الأحدث في البداية
     next_id += 1
 
-# الاحتفاظ بآخر 30 فكرة فقط حتى لا يكبر الملف
-existing_ideas = existing_ideas[:30]
+# الاحتفاظ بآخر 60 فكرة فقط حتى لا يكبر الملف
+existing_ideas = existing_ideas[:60]
 
 with open("ideas.json", "w", encoding="utf-8") as f:
     json.dump(existing_ideas, f, ensure_ascii=False, indent=2)
 
-print(f"تمت إضافة {len(new_ideas)} أفكار جديدة بنجاح!")
+print(f"تمت إضافة {len(new_ideas)} أفكار ترند جديدة بنجاح!")
